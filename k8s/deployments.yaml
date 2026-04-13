@@ -1,0 +1,197 @@
+---
+# Submission API
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: submission-api
+  namespace: pharma-pipeline
+  labels:
+    app: submission-api
+    team: platform-eng
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: submission-api
+  template:
+    metadata:
+      labels:
+        app: submission-api
+        team: platform-eng
+    spec:
+      containers:
+        - name: submission-api
+          image: 487432950730.dkr.ecr.us-east-1.amazonaws.com/pharma-pipeline/submission-api:v1
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: pharma-pipeline-config
+          env:
+            - name: PAYLOAD_FORMAT
+              value: "JSON"
+          resources:
+            requests:
+              cpu: 128m
+              memory: 128Mi
+            limits:
+              cpu: 256m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+# Query API
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: query-api
+  namespace: pharma-pipeline
+  labels:
+    app: query-api
+    team: platform-eng
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: query-api
+  template:
+    metadata:
+      labels:
+        app: query-api
+        team: platform-eng
+    spec:
+      containers:
+        - name: query-api
+          image: 487432950730.dkr.ecr.us-east-1.amazonaws.com/pharma-pipeline/query-api:v1
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: pharma-pipeline-config
+          resources:
+            requests:
+              cpu: 128m
+              memory: 128Mi
+            limits:
+              cpu: 256m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+# Processor (SQS consumer)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: processor
+  namespace: pharma-pipeline
+  labels:
+    app: processor
+    team: platform-eng
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: processor
+  template:
+    metadata:
+      labels:
+        app: processor
+        team: platform-eng
+    spec:
+      containers:
+        - name: processor
+          image: 487432950730.dkr.ecr.us-east-1.amazonaws.com/pharma-pipeline/processor:v1
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: pharma-pipeline-config
+          resources:
+            requests:
+              cpu: 128m
+              memory: 256Mi
+            limits:
+              cpu: 512m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 15
+---
+# Frontend (API Gateway)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: pharma-pipeline
+  labels:
+    app: frontend
+    team: platform-eng
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+        team: platform-eng
+    spec:
+      containers:
+        - name: frontend
+          image: 487432950730.dkr.ecr.us-east-1.amazonaws.com/pharma-pipeline/frontend:v1
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SUBMISSION_API_URL
+              value: "http://submission-api:8080"
+            - name: QUERY_API_URL
+              value: "http://query-api:8080"
+          resources:
+            requests:
+              cpu: 64m
+              memory: 64Mi
+            limits:
+              cpu: 128m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15

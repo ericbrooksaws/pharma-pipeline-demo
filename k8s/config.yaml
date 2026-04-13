@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pharma-pipeline-config
+  namespace: pharma-pipeline
+type: Opaque
+stringData:
+  AWS_REGION: "us-east-1"
+  SQS_QUEUE_URL: "https://sqs.us-east-1.amazonaws.com/487432950730/pharma-pipeline-processing"
+  DYNAMODB_TABLE: "pharma-pipeline-cache"
+  RDS_HOST: "pharma-pipeline-db.cluster-c8rcik8ekedt.us-east-1.rds.amazonaws.com"
+  RDS_PORT: "5432"
+  RDS_DB: "pharmapipeline"
+  RDS_USER: "postgres"
+  RDS_PASSWORD: "t-j1VBik5V=wAzQAmKSHGi^eolp,Ip"
